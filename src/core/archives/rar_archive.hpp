@@ -7,7 +7,14 @@
 class RarArchive : public Archive {
 private:
 	bool m_solid;
-	ArchiveHandle m_archive;
+	mutable ArchiveHandle m_archive;
+	std::string m_path;
+
+	void initializeReader() const;
+	bool nextHeader(struct archive_entry*& entry) const;
+	static std::string getEntryName(struct archive_entry* entry);
+	void skipEntry(const std::string& name) const;
+	Bytes readEntryData(const std::string& name) const;
 public:
 	RarArchive();
 	~RarArchive() = default;
@@ -17,6 +24,7 @@ public:
 	bool isOpen() const override;
 	std::vector<ArchiveEntry> listEntries() const override;
 	Bytes readEntry(const std::string& name) const override;
+	void readAll(const EntryVisitor& visitor) const override;
 	bool isRandomAccess() const override;
 	std::string formatName() const override;
 };
