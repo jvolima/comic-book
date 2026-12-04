@@ -179,3 +179,143 @@ TEST(RarArchiveClosed, ListEntriesThrowsWhenArchiveIsNotOpen) {
     RarArchive archive;
     EXPECT_THROW(archive.listEntries(), ArchiveError);
 }
+
+TEST_F(RarArchiveTest, ReadsDifferentEntriesSequentially) {
+    Bytes first = m_archive.readEntry("01.jpg");
+    Bytes second = m_archive.readEntry("02.jpg");
+
+    EXPECT_FALSE(first.empty());
+    EXPECT_FALSE(second.empty());
+    EXPECT_NE(first, second);
+}
+
+TEST_F(RarArchiveTest, ReadsEntryAfterListingEntries) {
+    m_archive.listEntries();
+
+    Bytes data = m_archive.readEntry("01.jpg");
+
+    EXPECT_EQ(data.size(), 143796u);
+}
+
+TEST_F(RarArchiveTest, ReadsExistingEntry) {
+    Bytes data = m_archive.readEntry("01.jpg");
+
+    EXPECT_EQ(data.size(), 143796u);
+    EXPECT_FALSE(data.empty());
+}
+
+TEST_F(RarArchiveTest, ThrowsWhenEntryDoesNotExist) {
+    EXPECT_THROW(m_archive.readEntry("nonexistent.jpg"), ArchiveError);
+}
+
+TEST_F(RarArchiveTest, ReadsAllEntries) {
+    std::vector<std::string> names;
+
+    m_archive.readAll(
+        [&](const ArchiveEntry& entry, const Bytes& data) {
+            names.push_back(entry.name);
+
+            EXPECT_FALSE(data.empty());
+
+            return true;
+        }
+    );
+
+    EXPECT_EQ(names.size(), 5u);
+
+    std::vector<std::string> expectedNames = {
+        "01.jpg",
+        "02.jpg",
+        "03.jpg",
+        "04.jpg",
+        "05.jpg"
+    };
+
+    EXPECT_EQ(names, expectedNames);
+}
+
+TEST_F(RarArchiveTest, ReadAllProvidesCorrectEntryMetadata) {
+    bool found = false;
+
+    m_archive.readAll(
+        [&](const ArchiveEntry& entry, const Bytes& data) {
+            if (entry.name == "01.jpg") {
+                found = true;
+
+                EXPECT_EQ(entry.size, 143796u);
+                EXPECT_EQ(data.size(), entry.size);
+                EXPECT_FALSE(entry.isDirectory);
+            }
+
+            return true;
+        }
+    );
+
+    EXPECT_TRUE(found);
+}
+
+TEST_F(RarArchiveTest, ReadAllStopsWhenVisitorReturnsFalse) {
+    std::size_t count = 0;
+
+    m_archive.readAll(
+        [&](const ArchiveEntry& entry, const Bytes& data) {
+            ++count;
+
+            return count < 2;
+        }
+    );
+
+    EXPECT_EQ(count, 2u);
+}
+
+TEST_F(RarArchiveTest, ReadAllWorksAfterReadingAnEntry) {
+    m_archive.readEntry("01.jpg");
+
+    std::size_t count = 0;
+
+    m_archive.readAll(
+        [&](const ArchiveEntry& entry, const Bytes& data) {
+            ++count;
+            return true;
+        }
+    );
+
+    EXPECT_EQ(count, 5u);
+}
+
+TEST(RarArchiveClosed, ReadEntryThrowsWhenArchiveIsNotOpen) {
+    RarArchive archive;
+
+    EXPECT_THROW(archive.readEntry("01.jpg"), ArchiveError);
+}
+
+TEST(RarArchiveClosed, ReadAllThrowsWhenArchiveIsNotOpen) {
+    RarArchive archive;
+
+    EXPECT_THROW(
+        archive.readAll(
+            [](const ArchiveEntry& entry, const Bytes& data) {
+                return true;
+            }
+        ),
+        ArchiveError
+    );
+}
+
+TEST_F(RarArchiveTest, ReadAllReturnsSameBytesAsReadEntry) {
+    std::size_t count = 0;
+
+    m_archive.readAll(
+        [&](const ArchiveEntry& entry, const Bytes& readAllData) {
+            Bytes readEntryData = m_archive.readEntry(entry.name);
+
+            EXPECT_EQ(readAllData, readEntryData)
+                << "Different content for entry: " << entry.name;
+
+            ++count;
+            return true;
+        }
+    );
+
+    EXPECT_EQ(count, 5u);
+}
