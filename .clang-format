@@ -1,11 +1,27 @@
 # Code style for clang-format (used by VS Code's C/C++ extension on save).
+# Needs clang-format 23: older versions reject the BreakAfterOpenBracket* /
+# BreakBeforeCloseBracket* keys below instead of formatting differently.
 BasedOnStyle: LLVM
+Standard: c++17
 
 # Indentation: one tab per level, shown as 2 columns (matches .editorconfig).
 UseTab: ForIndentation
 IndentWidth: 2
 TabWidth: 2
 ContinuationIndentWidth: 2
+
+# When arguments or an `if` condition don't fit on one line, break after `(`
+# and put `)` on its own line:
+#   if (
+#     a && b &&
+#     c
+#   ) {
+BreakAfterOpenBracketFunction: true
+BreakBeforeCloseBracketFunction: true
+BreakAfterOpenBracketIf: true
+BreakBeforeCloseBracketIf: true
+BreakAfterOpenBracketBracedList: true
+BreakBeforeCloseBracketBracedList: true
 
 # Braces on the same line: `if (x) {`, `void f() {`, `class A {`.
 BreakBeforeBraces: Attach
@@ -16,18 +32,21 @@ IndentAccessModifiers: false
 AccessModifierOffset: -2
 EmptyLineBeforeAccessModifier: Leave
 
-# Contents of namespaces are indented.
-NamespaceIndentation: All
-# No `// namespace` comment added after the closing brace.
-FixNamespaceComments: false
+# Contents of namespaces are not indented, and the closing brace gets a
+# `// namespace foo` comment.
+NamespaceIndentation: None
+FixNamespaceComments: true
 
 # `case` labels indented inside `switch`.
 IndentCaseLabels: true
 
-# Never rewrap long lines.
-ColumnLimit: 0
+# Wrap lines longer than 120 columns, but never split a string literal.
+ColumnLimit: 120
+BreakStringLiterals: false
 
 # Always use a block for if/loops, never `if (x) return;` on one line.
+# InsertBraces adds the braces when they are missing.
+InsertBraces: true
 AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
 AllowShortBlocksOnASingleLine: Never
@@ -47,11 +66,11 @@ SpaceBeforeInheritanceColon: true
 #   3. project headers          "archives/archive.hpp"
 SortIncludes: CaseSensitive
 IncludeBlocks: Regroup
-IncludeIsMainRegex: '(_test)?$'
+IncludeIsMainRegex: "(_test)?$"
 IncludeCategories:
-  - Regex: '^<[a-z_]+>$'
+  - Regex: "^<[a-z_]+>$"
     Priority: 1
-  - Regex: '^<.*>$'
+  - Regex: "^<.*>$"
     Priority: 2
   - Regex: '^".*"$'
     Priority: 3

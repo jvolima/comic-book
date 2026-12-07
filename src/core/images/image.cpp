@@ -1,6 +1,8 @@
 #include "images/image.hpp"
 
-Image::Image(int width, int height, PixelFormat format) : m_width(width), m_height(height), m_format(format), m_stride(m_width * bytesPerPixel(m_format)), m_pixels(m_stride * m_height) {}
+Image::Image(int width, int height, PixelFormat format)
+    : m_width(width), m_height(height), m_format(format), m_stride(m_width * bytesPerPixel(m_format)),
+      m_pixels(m_stride * m_height) {}
 
 int Image::width() {
 	return this->m_width;

@@ -37,7 +37,8 @@ class ZipArchiveWriterTest : public ::testing::Test {
 protected:
 	void SetUp() override {
 		const ::testing::TestInfo* info = ::testing::UnitTest::GetInstance()->current_test_info();
-		m_dir = fs::temp_directory_path() / (std::string("comic_zip_writer_") + info->test_suite_name() + "_" + info->name());
+		m_dir =
+		  fs::temp_directory_path() / (std::string("comic_zip_writer_") + info->test_suite_name() + "_" + info->name());
 		fs::remove_all(m_dir);
 		fs::create_directories(m_dir);
 	}

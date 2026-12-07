@@ -10,6 +10,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  format:
+    # .clang-format needs clang-format 23
+    # keep this version in sync with the one installed locally (pipx install clang-format==23.1.1)
+    name: Check formatting
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Install clang-format
+        run: pipx install clang-format==23.1.1
+
+      - name: Check formatting
+        run: git ls-files -- '*.cpp' '*.hpp' '*.h' | xargs clang-format --dry-run --Werror
+
   build:
     name: Build with Qt
     runs-on: ubuntu-latest
@@ -24,7 +40,7 @@ jobs:
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
         with:
-          version: '6.4.2'
+          version: "6.4.2"
           cache: true
 
       - name: Configure
@@ -37,8 +53,7 @@ jobs:
         run: ctest --test-dir build --output-on-failure
 
   core-without-qt:
-    # Enforces 03-architecture P1: comic_core must build and pass its tests
-    # on a machine where Qt is not installed.
+    # Enforces 03-architecture P1: comic_core must build and pass its tests on a machine where Qt is not installed.
     name: Core without Qt
     runs-on: ubuntu-latest
 

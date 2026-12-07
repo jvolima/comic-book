@@ -80,7 +80,10 @@ Bytes ZipArchive::readEntry(const std::string& name) const {
 		throw ArchiveError("Failed to read entry '" + name + "': " + zip_file_strerror(file.get()));
 	}
 	if (static_cast<zip_uint64_t>(totalRead) != info.size) {
-		throw ArchiveError("Entry '" + name + "' is truncated: read " + std::to_string(totalRead) + " of " + std::to_string(info.size) + " bytes");
+		throw ArchiveError(
+		  "Entry '" + name + "' is truncated: read " + std::to_string(totalRead) + " of " + std::to_string(info.size) +
+		  " bytes"
+		);
 	}
 
 	// Extra read to reach end of entry: makes libzip check the CRC (-1 = corrupt, > 0 = extra data).

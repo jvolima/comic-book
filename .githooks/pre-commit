@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Formats the staged C++ files with clang-format and adds the result to the commit.
+# Enable once per clone with: git config core.hooksPath .githooks
+#
+# .clang-format needs clang-format 23 (pipx install clang-format==23.1.1).
+#
+# What gets formatted is the staged version of each file, so changes that are
+# not staged stay out of the commit. The working-tree copy is formatted too, so
+# that it matches what was committed.
+set -euo pipefail
+
+if ! command -v clang-format >/dev/null || ! clang-format --version | grep -q 'version 23\.'; then
+	echo "pre-commit: clang-format 23 is required, found: $(clang-format --version 2>/dev/null || echo none)" >&2
+	echo "pre-commit: install it with: pipx install clang-format==23.1.1" >&2
+	exit 1
+fi
+
+cd "$(git rev-parse --show-toplevel)"
+
+git diff --cached --name-only -z --diff-filter=ACMR -- '*.cpp' '*.hpp' '*.h' |
+	while IFS= read -r -d '' file; do
+		mode=$(git ls-files --stage -- "$file" | cut -d' ' -f1)
+		formatted=$(git show ":$file" | clang-format --assume-filename="$file" | git hash-object -w --stdin)
+		git update-index --cacheinfo "$mode,$formatted,$file"
+		clang-format -i "$file"
+	done

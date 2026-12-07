@@ -5,7 +5,7 @@
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
-	class ComicBookReader;
+class ComicBookReader;
 }
 QT_END_NAMESPACE
 
