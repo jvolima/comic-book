@@ -48,7 +48,7 @@ ImageInfo ImageCodec::probe(const Bytes& data) {
 
 	try {
 		initializeMagick();
-		
+
 		Magick::Blob blob(data.data(), data.size());
 
 		Magick::Image image;
