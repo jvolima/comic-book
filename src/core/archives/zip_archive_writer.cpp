@@ -12,7 +12,9 @@ void ZipArchiveWriter::create(const std::string& path) {
 	std::error_code ignored;
 	if (!parent.empty() && !std::filesystem::is_directory(parent, ignored)) {
 		m_zip.reset();
-		throw ArchiveError("Failed to create ZIP archive '" + path + "': directory '" + parent.string() + "' does not exist");
+		throw ArchiveError(
+		  "Failed to create ZIP archive '" + path + "': directory '" + parent.string() + "' does not exist"
+		);
 	}
 
 	int code = 0;
