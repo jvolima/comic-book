@@ -35,7 +35,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install -y libzip-dev libarchive-dev zipcmp zipmerge ziptool
+        run: sudo apt-get update && sudo apt-get install -y libzip-dev libarchive-dev libmagick++-dev zipcmp zipmerge ziptool
 
       - name: Install Qt
         uses: jurplel/install-qt-action@v4
@@ -62,7 +62,7 @@ jobs:
         uses: actions/checkout@v5
 
       - name: Install dependencies
-        run: sudo apt-get update && sudo apt-get install -y libzip-dev libarchive-dev zipcmp zipmerge ziptool
+        run: sudo apt-get update && sudo apt-get install -y libzip-dev libarchive-dev libmagick++-dev zipcmp zipmerge ziptool
 
       - name: Configure
         run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DBUILD_UI=OFF
