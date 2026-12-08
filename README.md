@@ -44,6 +44,9 @@ Comic Book Reader/Writer is a desktop application for reading, organizing and cr
 - [libarchive](https://www.libarchive.org/) — used to read `.cbr` (RAR) archives
   - Debian/Ubuntu: `sudo apt-get install libarchive-dev`
   - macOS: `brew install libarchive`
+- [ImageMagick](https://imagemagick.org/) (Magick++) — used to decode JPEG and BMP pages
+  - Debian/Ubuntu: `sudo apt-get install libmagick++-dev`
+  - macOS: `brew install imagemagick pkg-config`
 - Qt 6 (`Widgets` module) — optional if building only the core library
 
 ### Build & Run

@@ -10,6 +10,19 @@
 #include "errors/archive_error.hpp"
 #include "test_helpers.hpp"
 
+namespace {
+
+class RarArchiveTest : public ::testing::Test {
+protected:
+	void SetUp() override {
+		ASSERT_NO_THROW(m_archive.open(samplePath("basic.cbr")));
+	}
+
+	RarArchive m_archive;
+};
+
+} // namespace
+
 TEST(RarArchiveMatches, AcceptsRar4Signature) {
 	EXPECT_TRUE(RarArchive::matches({0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x00}));
 }
@@ -95,15 +108,6 @@ TEST(RarArchiveOpen, ReopensAfterClose) {
 	EXPECT_NO_THROW(archive.open(samplePath("basic.cbr")));
 	EXPECT_TRUE(archive.isOpen());
 }
-
-class RarArchiveTest : public ::testing::Test {
-protected:
-	void SetUp() override {
-		ASSERT_NO_THROW(m_archive.open(samplePath("basic.cbr")));
-	}
-
-	RarArchive m_archive;
-};
 
 TEST_F(RarArchiveTest, ListsEveryRawEntry) {
 	EXPECT_EQ(m_archive.listEntries().size(), 5u);

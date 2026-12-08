@@ -1,6 +1,5 @@
 #include "images/bmp_codec.hpp"
 
-#include <Magick++.h>
 #include <gtest/gtest.h>
 
 #include "archives/zip_archive.hpp"
