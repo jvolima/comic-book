@@ -29,6 +29,12 @@ target_link_libraries(comic_core PUBLIC libzip::zip)
 find_package(LibArchive REQUIRED)
 target_link_libraries(comic_core PUBLIC LibArchive::LibArchive)
 
+# ImageMagick provides the default image decoding implementation.
+find_package(PkgConfig REQUIRED)
+pkg_check_modules(MAGICKPP REQUIRED IMPORTED_TARGET Magick++)
+
+target_link_libraries(comic_core PRIVATE PkgConfig::MAGICKPP)
+
 # ---------- Unit tests (GoogleTest) ----------
 include(FetchContent)
 
@@ -54,6 +60,7 @@ target_link_libraries(comic_core_tests
     PRIVATE
         comic_core
         GTest::gtest_main
+        PkgConfig::MAGICKPP
 )
 
 target_compile_definitions(comic_core_tests PRIVATE
