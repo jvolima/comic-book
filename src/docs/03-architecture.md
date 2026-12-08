@@ -273,10 +273,10 @@ classDiagram
         +name() string*
         +extensions() vector~string~*
         +canDecode(Bytes header) bool*
-        +probe(Bytes data) ImageInfo*
-        +decode(Bytes data) Image*
-        +canEncode() bool*
-        +encode(Image image, int quality) Bytes*
+        +probe(Bytes data) ImageInfo
+        +decode(Bytes data) Image
+        +canEncode() bool
+        +encode(Image image, int quality) Bytes
     }
     class JpegCodec
     class BmpCodec
@@ -300,8 +300,8 @@ classDiagram
 
 | Class                   | Why it exists                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ImageCodec`            | The "abstract class encapsulating every function the program needs to handle images" asked for in Task 1 of the assignment: recognise, probe, decode and encode one format. Codecs are **stateless** (P4): one instance per format, shared by all worker threads.                                                                                                                                                                                                                                                                                               |
-| `JpegCodec`, `BmpCodec` | The two formats of the first demonstrator (assignment, Step 2 a). JPEG decoding should support decoding straight to `Gray8` for greyscale scans.                                                                                                                                                                                                                                                                                                                                                                                                                |
+| `ImageCodec`            | The "abstract class encapsulating every function the program needs to handle images" asked for in Task 1 of the assignment: recognise, probe, decode and encode one format. Codecs are **stateless** (P4): one instance per format, shared by all worker threads. The base class provides the default `probe()` (header only, with `ping`) and `decode()` through **Magick++**, so a subclass only declares its name, extensions and signature (`canDecode()`). Greyscale images decode to `Gray8`, images with alpha to `RGBA8`, everything else to `RGB8` (CMYK is converted to sRGB first). The default `encode()` throws: `canEncode()` is `false` until a codec overrides both. |
+| `JpegCodec`, `BmpCodec` | The two formats of the first demonstrator (assignment, Step 2 a). Both rely on the decoding inherited from `ImageCodec`; greyscale JPEG scans decode straight to `Gray8`.                                                                                                                                                                                                                                                                                                                                                                                        |
 | `PngCodec`              | The first format added _afterwards_ (assignment, Step 2). It is the proof that the design works: adding it must not change any other class ([section 7.2](#72-adding-an-image-format-png)).                                                                                                                                                                                                                                                                                                                                                                     |
 | `ImageCodecFactory`     | Picks the codec from the **content** (`codecFor` checks each `canDecode()` against the signature). This handles misnamed files. `isImageName()` checks the extension only: it is used by `Book` to decide which archive entries are pages _without extracting them_, which keeps opening a book fast. Entries with no known extension are the exception: `Book` reads them and asks `codecFor()`, so extension-less images (assignment, footnote 10) are not lost. `codecByName()` is used when the user chooses an output format (extraction with conversion). |
 
@@ -895,9 +895,9 @@ The step-by-step version of the same flow, at the level of functional blocks, is
 
 ### 7.2 Adding an image format (PNG)
 
-1. Write `PngCodec : ImageCodec`. `canDecode()` checks `89 50 4E 47 0D 0A 1A 0A`. `probe()` reads width and height from the `IHDR` chunk. `decode()` / `encode()` wrap libpng.
+1. Write `PngCodec : ImageCodec` with `name()`, `extensions()` and `canDecode()`, which checks `89 50 4E 47 0D 0A 1A 0A`. `probe()` and `decode()` are inherited: Magick++ already reads PNG (ImageMagick must be built with its PNG delegate, as the Debian/Ubuntu and Homebrew packages are). Override `canEncode()` / `encode()` only when writing PNG is needed.
 2. Register it: `codecs.registerCodec(std::make_unique<PngCodec>());`
-3. Add it to CMake, plus a sample and a test.
+3. Add a sample and a test (files under `src/core/` are picked up by CMake automatically; no new library is needed).
 
 `Book` now accepts `.png` entries (via `isImageName`), pages decode through `codecFor()`, and "extract with conversion" offers PNG (via `codecByName`).
 
@@ -919,13 +919,11 @@ Derive from `PageLayout` (e.g. `ContinuousLayout`) and add a `QAction` to the _V
 | -------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ZIP read/write                   | **libzip** (chosen)                           | Random access, writing with the _store_ method (images are already compressed). Linked as `libzip::zip`. On Debian/Ubuntu, `libzip-dev` alone is not enough: its CMake config also requires the `zipcmp`, `zipmerge` and `ziptool` packages. |
 | RAR read                         | **libarchive**, UnRAR library                 | libarchive reads RAR 4 and RAR 5 (and also 7z and tar, which would make `.cb7` / `.cbt` cheap later). It is stream-based.                                                                                                                    |
-| JPEG                             | **libjpeg-turbo**                             | Fast; can decode straight to greyscale and downscale by 1/2, 1/4 or 1/8 while decoding (useful for thumbnails).                                                                                                                              |
-| PNG                              | **libpng** (or `stb_image` for decoding only) |                                                                                                                                                                                                                                              |
-| BMP                              | written by hand                               | Simple uncompressed format, a good first codec to write.                                                                                                                                                                                     |
+| JPEG, BMP, PNG                   | **ImageMagick / Magick++** (chosen)           | One library for every image format: `probe()` uses `ping` (header only), `decode()` reads the whole image. Found with `pkg-config` and linked as `PkgConfig::MAGICKPP`; Debian/Ubuntu package `libmagick++-dev`. It replaces the earlier proposal of libjpeg-turbo, libpng and a hand-written BMP decoder. |
 | XML (`toc.xml`, `ComicInfo.xml`) | **pugixml**, tinyxml2                         | Small, header-friendly, no Qt dependency.                                                                                                                                                                                                    |
 | Library store                    | **SQLite**                                    | One file, transactional, available everywhere.                                                                                                                                                                                               |
 
-Each library is used inside **one** adapter class only (`ZipArchive`, `RarArchive`, `JpegCodec`…), so replacing it later affects a single file. Final choices are made when implementing M1, depending on what installs easily on every team member's machine and in CI.
+Each library is used inside **one** adapter only (`ZipArchive`, `RarArchive`, and `image_codec.cpp` for Magick++), so replacing it later affects a single file. Final choices are made when implementing M1, depending on what installs easily on every team member's machine and in CI.
 
 ---
 
