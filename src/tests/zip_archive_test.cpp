@@ -5,6 +5,18 @@
 #include "errors/archive_error.hpp"
 #include "test_helpers.hpp"
 
+namespace {
+
+class ZipArchiveTest : public ::testing::Test {
+protected:
+	void SetUp() override {
+		ASSERT_NO_THROW(m_archive.open(samplePath("basic.cbz")));
+	}
+	ZipArchive m_archive;
+};
+
+} // namespace
+
 TEST(ZipArchiveMatches, AcceptsZipSignature) {
 	EXPECT_TRUE(ZipArchive::matches({0x50, 0x4B, 0x03, 0x04}));
 }
@@ -126,14 +138,6 @@ TEST(ZipArchiveClosed, ReadAllThrows) {
 
 	EXPECT_THROW(archive.readAll([](const ArchiveEntry&, const Bytes&) { return true; }), ArchiveError);
 }
-
-class ZipArchiveTest : public ::testing::Test {
-protected:
-	void SetUp() override {
-		ASSERT_NO_THROW(m_archive.open(samplePath("basic.cbz")));
-	}
-	ZipArchive m_archive;
-};
 
 TEST_F(ZipArchiveTest, ListsEveryRawEntry) {
 	EXPECT_EQ(m_archive.listEntries().size(), 10u);

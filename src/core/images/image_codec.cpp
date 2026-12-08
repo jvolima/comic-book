@@ -4,6 +4,7 @@
 
 #include <Magick++.h>
 
+#include "errors/comic_error.hpp"
 #include "errors/decode_error.hpp"
 
 namespace {
@@ -37,7 +38,25 @@ void validateImageSize(size_t width, size_t height, PixelFormat format) {
 }
 
 PixelFormat getPixelFormat(const Magick::Image& image) {
-	return image.alpha() ? PixelFormat::RGBA8 : PixelFormat::RGB8;
+	if (MagickCore::GetImageAlphaChannel(image.constImage()) == MagickCore::MagickTrue) {
+		return PixelFormat::RGBA8;
+	}
+	if (image.colorSpace() == Magick::GRAYColorspace) {
+		return PixelFormat::Gray8;
+	}
+	return PixelFormat::RGB8;
+}
+
+const char* getChannelMap(PixelFormat format) {
+	switch (format) {
+		case PixelFormat::Gray8:
+			return "R";
+		case PixelFormat::RGBA8:
+			return "RGBA";
+		case PixelFormat::RGB8:
+			break;
+	}
+	return "RGB";
 }
 } // namespace
 
@@ -85,6 +104,14 @@ Image ImageCodec::decode(const Bytes& data) {
 		Magick::Image magickImage;
 		magickImage.read(blob);
 
+		Magick::ColorspaceType colorSpace = magickImage.colorSpace();
+		if (
+		  colorSpace != Magick::sRGBColorspace && colorSpace != Magick::RGBColorspace &&
+		  colorSpace != Magick::GRAYColorspace
+		) {
+			magickImage.colorSpace(Magick::sRGBColorspace);
+		}
+
 		size_t width = magickImage.columns();
 		size_t height = magickImage.rows();
 
@@ -94,9 +121,7 @@ Image ImageCodec::decode(const Bytes& data) {
 
 		Image image(static_cast<int>(width), static_cast<int>(height), format);
 
-		const char* map = format == PixelFormat::RGBA8 ? "RGBA" : "RGB";
-
-		magickImage.write(0, 0, width, height, map, Magick::CharPixel, image.data());
+		magickImage.write(0, 0, width, height, getChannelMap(format), Magick::CharPixel, image.data());
 
 		return image;
 
@@ -109,4 +134,6 @@ bool ImageCodec::canEncode() const {
 	return false;
 }
 
-Bytes ImageCodec::encode(const Image& image, int quality) {}
+Bytes ImageCodec::encode(const Image& image, int quality) {
+	throw ComicError(name() + " codec cannot encode images");
+}
