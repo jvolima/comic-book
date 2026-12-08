@@ -17,6 +17,8 @@
 
 namespace fs = std::filesystem;
 
+namespace {
+
 Bytes makeBytes(std::size_t size, std::uint8_t seed) {
 	Bytes bytes(size);
 	for (std::size_t i = 0; i < size; i++) {
@@ -55,6 +57,8 @@ protected:
 	fs::path m_dir;
 	ZipArchiveWriter m_writer;
 };
+
+} // namespace
 
 TEST_F(ZipArchiveWriterTest, FormatNameIsZip) {
 	EXPECT_EQ(m_writer.formatName(), "ZIP");

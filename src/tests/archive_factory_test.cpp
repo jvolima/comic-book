@@ -15,6 +15,8 @@
 #include "errors/archive_error.hpp"
 #include "test_helpers.hpp"
 
+namespace {
+
 ArchiveFactory& factory() {
 	static const bool registered = [] {
 		registerBuiltinArchiveFormats();
@@ -27,6 +29,8 @@ ArchiveFactory& factory() {
 bool contains(const std::vector<std::string>& values, const std::string& value) {
 	return std::find(values.begin(), values.end(), value) != values.end();
 }
+
+} // namespace
 
 TEST(ArchiveFactoryInstance, ReturnsTheSameObject) {
 	EXPECT_EQ(&ArchiveFactory::instance(), &ArchiveFactory::instance());
