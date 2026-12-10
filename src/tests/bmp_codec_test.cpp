@@ -3,9 +3,9 @@
 #include <gtest/gtest.h>
 
 #include "archives/zip_archive.hpp"
-#include "bytes.hpp"
 #include "errors/decode_error.hpp"
 #include "test_helpers.hpp"
+#include "utils/bytes.hpp"
 
 namespace {
 

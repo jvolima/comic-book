@@ -5,7 +5,7 @@
 #include <vector>
 
 #include "archives/archive_entry.hpp"
-#include "bytes.hpp"
+#include "utils/bytes.hpp"
 
 std::string samplePath(const std::string& fileName);
 

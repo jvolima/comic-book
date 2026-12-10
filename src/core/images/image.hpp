@@ -3,8 +3,8 @@
 #include <cstddef>
 #include <cstdint>
 
-#include "bytes.hpp"
 #include "images/pixel_format.hpp"
+#include "utils/bytes.hpp"
 
 class Image {
 private:

@@ -7,7 +7,7 @@
 
 #include "archives/archive.hpp"
 #include "archives/archive_writer.hpp"
-#include "bytes.hpp"
+#include "utils/bytes.hpp"
 
 using SignatureMatcher = bool (*)(const Bytes& header);
 using ReaderCreator = std::function<std::unique_ptr<Archive>()>;

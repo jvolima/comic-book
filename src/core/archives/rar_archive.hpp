@@ -2,7 +2,7 @@
 
 #include "archives/archive.hpp"
 #include "archives/archive_handle.hpp"
-#include "bytes.hpp"
+#include "utils/bytes.hpp"
 
 class RarArchive : public Archive {
 private:

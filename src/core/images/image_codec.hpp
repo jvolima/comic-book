@@ -3,9 +3,9 @@
 #include <string>
 #include <vector>
 
-#include "bytes.hpp"
 #include "images/image.hpp"
 #include "images/image_info.hpp"
+#include "utils/bytes.hpp"
 
 class ImageCodec {
 public:
