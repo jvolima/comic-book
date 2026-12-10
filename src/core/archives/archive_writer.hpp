@@ -2,7 +2,7 @@
 
 #include <string>
 
-#include "bytes.hpp"
+#include "utils/bytes.hpp"
 
 class ArchiveWriter {
 public:
