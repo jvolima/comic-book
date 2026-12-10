@@ -6,7 +6,7 @@
 #include <zip.h>
 
 #include "archives/archive_writer.hpp"
-#include "bytes.hpp"
+#include "utils/bytes.hpp"
 
 class ZipArchiveWriter : public ArchiveWriter {
 private:

@@ -4,8 +4,8 @@
 #include <fstream>
 #include <ios>
 
-#include "bytes.hpp"
 #include "errors/archive_error.hpp"
+#include "utils/bytes.hpp"
 
 ArchiveFactory& ArchiveFactory::instance() {
 	static ArchiveFactory instance;
