@@ -11,9 +11,9 @@
 
 #include "archives/archive_entry.hpp"
 #include "archives/zip_archive.hpp"
-#include "bytes.hpp"
 #include "errors/archive_error.hpp"
 #include "test_helpers.hpp"
+#include "utils/bytes.hpp"
 
 namespace fs = std::filesystem;
 

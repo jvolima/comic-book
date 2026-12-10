@@ -10,13 +10,13 @@
 #include <gtest/gtest.h>
 
 #include "archives/zip_archive.hpp"
-#include "bytes.hpp"
 #include "errors/comic_error.hpp"
 #include "errors/decode_error.hpp"
 #include "images/image.hpp"
 #include "images/image_info.hpp"
 #include "images/pixel_format.hpp"
 #include "test_helpers.hpp"
+#include "utils/bytes.hpp"
 
 namespace {
 
