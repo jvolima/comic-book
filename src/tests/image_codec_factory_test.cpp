@@ -9,7 +9,11 @@
 
 #include <gtest/gtest.h>
 
+#include "archives/zip_archive.hpp"
 #include "errors/decode_error.hpp"
+#include "images/image.hpp"
+#include "images/image_info.hpp"
+#include "test_helpers.hpp"
 
 namespace {
 class FactoryTestCodec : public ImageCodec {
@@ -123,4 +127,22 @@ TEST_F(ImageCodecFactoryTest, RegistersBuiltinCodecsAndDetectsContentIndependent
 	EXPECT_TRUE(factory.isImageName("PAGE.JPG"));
 	EXPECT_FALSE(factory.isImageName("info.xml"));
 	EXPECT_EQ(factory.codecFor(Bytes{0x00, 0x01, 0x02}), nullptr);
+}
+
+TEST_F(ImageCodecFactoryTest, ProbesAndDecodesThroughTheConstCodecItReturns) {
+	registerBuiltinCodecs();
+
+	ZipArchive archive;
+	archive.open(samplePath("basic.cbz"));
+	const Bytes jpeg = archive.readEntry("01.jpg");
+
+	const ImageCodec* codec = ImageCodecFactory::instance().codecFor(jpeg);
+	ASSERT_NE(codec, nullptr);
+
+	const ImageInfo info = codec->probe(jpeg);
+	Image image = codec->decode(jpeg);
+	EXPECT_EQ(info.width, 1000);
+	EXPECT_EQ(info.height, 1540);
+	EXPECT_EQ(image.width(), info.width);
+	EXPECT_EQ(image.height(), info.height);
 }

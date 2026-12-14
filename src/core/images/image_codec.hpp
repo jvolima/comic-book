@@ -14,8 +14,8 @@ public:
 	virtual std::string name() const = 0;
 	virtual std::vector<std::string> extensions() const = 0;
 	virtual bool canDecode(const Bytes& header) const = 0;
-	virtual ImageInfo probe(const Bytes& data);
-	virtual Image decode(const Bytes& data);
+	virtual ImageInfo probe(const Bytes& data) const;
+	virtual Image decode(const Bytes& data) const;
 	virtual bool canEncode() const;
-	virtual Bytes encode(const Image& image, int quality);
+	virtual Bytes encode(const Image& image, int quality) const;
 };

@@ -60,7 +60,7 @@ const char* getChannelMap(PixelFormat format) {
 }
 } // namespace
 
-ImageInfo ImageCodec::probe(const Bytes& data) {
+ImageInfo ImageCodec::probe(const Bytes& data) const {
 	if (data.empty()) {
 		throw DecodeError("Cannot probe an empty image");
 	}
@@ -91,7 +91,7 @@ ImageInfo ImageCodec::probe(const Bytes& data) {
 	}
 }
 
-Image ImageCodec::decode(const Bytes& data) {
+Image ImageCodec::decode(const Bytes& data) const {
 	if (data.empty()) {
 		throw DecodeError("Cannot decode an empty image");
 	}
@@ -134,6 +134,6 @@ bool ImageCodec::canEncode() const {
 	return false;
 }
 
-Bytes ImageCodec::encode(const Image& image, int quality) {
+Bytes ImageCodec::encode(const Image& image, int quality) const {
 	throw ComicError(name() + " codec cannot encode images");
 }
